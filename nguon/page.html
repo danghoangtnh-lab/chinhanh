@@ -73,7 +73,7 @@ body:not(.edit){background:var(--grain),radial-gradient(90% 80% at 100% 0,#f0a87
   <button class="hot" id="go">Chọn ảnh</button>
   <div><small>Miễn phí, không đóng dấu, ảnh không rời máy bạn.</small><button class="txt" id="demo">Thử bằng ảnh ví dụ</button></div></div>
  <div><div class="cmp" id="hero"><canvas id="hA"></canvas><canvas id="hB"></canvas><i id="hL"></i><span>Trước</span><span>Sau</span><input type="range" id="hS" min="0" max="100" value="50" aria-label="Kéo để so trước và sau"></div>
- <small>Ảnh: danielbuechele (CC BY 2.0), chép màu từ ảnh nắng sớm của Greg Zaal, Poly Haven (CC0).</small></div>
+ <small>Ảnh: Emil Jarfelt, Unsplash (CC0). Bên phải là kết quả thật của web: tự cứu sáng, rồi filter Film sạch.</small></div>
 </main>
 <div id="app">
  <div id="top"><button id="other">Ảnh khác</button><button class="hot" id="dl">Tải ảnh về</button></div>
@@ -225,13 +225,13 @@ $('cropB').onclick=$('cropB2').onclick=()=>$('cropD').showModal();$('cropX').onc
 
 /* ---- mở ảnh: hiện ngay, nhìn người, tự cứu sáng ---- */
 async function open(c){src=c;job++;calc('stop').catch(()=>{});rd=null;seen=null;map=null;S=null;stale=true;step=-1;base={...zero()};P=zero();mp=c.demo?0:c.width*c.height/1e6;document.body.classList.add('edit');$('panel').inert=true;$('dl').disabled=true;mid=shrink(c,1400,1400);const see=Math.min(1400,Math.max(900,Math.round(Math.max($('stage').clientWidth,$('stage').clientHeight)*Math.min(devicePixelRatio||1,2)))),v=shrink(mid,see,see),o=c.orig?shrink(c.orig,see,see):v;put($('after'),v);put($('before'),o);$('before').width=v.width;$('before').height=v.height;ctx($('before')).drawImage(o,0,0,v.width,v.height);size();tell('Đang xem ảnh…',1);await frame();
-  let raw=null,err='';if(!c.demo)try{raw=await EYE.look(shrink(mid,1024,1024),t=>{if(c==src)tell(t,1)})}catch(e){console.error('AI:',e?.message||e);err=whyAI(e)}
+  let raw=null,err='';try{raw=await EYE.look(shrink(mid,1024,1024),t=>{if(c==src)tell(t,1)})}catch(e){console.error('AI:',e?.message||e);err=whyAI(e)}
   if(c!=src)return;seen={raw};const t0=tiny(mid),sm=shrink(v,560,560),{map:m,auto:au,l}=await calc('load',{raw,px:data(shrink(mid,640,640)),big:data(v),small:data(sm)});if(c!=src)return;map=m;
   rd={t:true,o:data($('before')),auto:au,S0:sample(t0.data)};$('rT').textContent=l.title;$('rS').textContent=err?err+(au.up?' Web tạm kéo sáng theo vùng tối của cả ảnh.':' Mặt tối thì kéo thanh Sáng vùng tối ở dưới.'):l.sub;$('rUpN').textContent=map?'Sáng người':'Sáng vùng tối';list($('rL'),l.it,{ok:'Ổn',fix:'Đã cứu',redo:'Khó cứu',note:'Để ý'});
   rSet(au);gArgs=[raw,t0,err];if(tab==3)grade(...gArgs);thumbs();$('panel').inert=false;$('dl').disabled=false;tell(au.up||au.hi?'Web đã chỉnh giúp, kéo vạch để so.':l.title+'.');if(ref&&tone=='ref')await match()}
 const takeSrc=async f=>{if(!f)return;const was=src;try{tell('Đang mở ảnh…',1);await open(await load(f))}catch(e){if(was)tell(e.message);else popup(e.message)}};
 $('go').onclick=$('other').onclick=()=>{EYE.warm();$('srcF').click()};$('srcF').onchange=e=>{takeSrc(e.target.files[0]);e.target.value=''};
-$('demo').onclick=async()=>{const b=await load(DEMO[1]);b.demo=true;if(!ref){ref=await load(DEMO[0]);put($('refC'),shrink(ref,900,900));crop=autoCrop(ref);drawCrop();tone='ref'}setLook(tone);go(2);await open(b)};
+$('demo').onclick=async()=>{const b=await load(DEMO[1]);b.demo=true;if(!ref){ref=await load(DEMO[0]);put($('refC'),shrink(ref,900,900));crop=autoCrop(ref);drawCrop();stale=true}setLook(1);go(1);await open(b)};
 {let n=0;const d=document.body;addEventListener('dragenter',()=>{n++;d.classList.add('drop')});addEventListener('dragleave',()=>{if(--n<=0){n=0;d.classList.remove('drop')}});addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();n=0;d.classList.remove('drop');const f=e.dataTransfer.files[0];d.classList.contains('edit')&&tab==2&&rd?.t?takeRef(f):takeSrc(f)})}
 
 /* ---- chấm ảnh ---- */
@@ -303,6 +303,6 @@ $('dlX').onclick=()=>preset('chep-mau',xmp(P,'Chép màu '+new Date().toLocaleSt
 $('cp').onclick=async()=>{const n=v=>(v>0?'+':'')+v,t=G.map(([g,rows])=>g+'\n'+rows.map(([a,,q,i])=>'  '+a+': '+(q=='cv'?curveY(P)[i]:q[0]=='g'||FREE.includes(q)?(i==null?P[q]:P[q][i]):n(i==null?P[q]:P[q][i]))).join('\n')).join('\n');
   try{await navigator.clipboard.writeText(t);tell('Đã chép toàn bộ thông số.')}catch{tell('Trình duyệt chặn chép. Hãy xem số ở bảng bên dưới.')}};
 fields();curve();go({'#cham-anh':3,'#chep-mau':2}[location.hash]||0);setLook(0);
-(async()=>{const c=await load(DEMO[1]),im=data(c),d=new ImageData(im.data.slice(),c.width,c.height),p={"exp":0.8,"con":-56,"hi":-100,"sh":-5,"wh":4,"bl":9,"temp":24,"tint":-4,"vib":19,"sat":30,"cv":[36,3,-2,-16,0],"gs":[105,22],"gm":[199,5],"gh":[337,9],"h":[-1,3,-2,0,0,1,0,0],"s":[2,4,24,-1,-2,-1,0,0],"l":[3,-4,-4,1,-4,-7,0,1],"sharp":0,"fg":0,"fs":25,"fr":50},t=toneMap(im,null);rescue(im.data,d.data,c.width,t,autoLight(lightRead(im,t,null)));applyLut(bake(scaleP(p,.85)),d.data,d.data);put($('hB'),c);$('hA').width=c.width;$('hA').height=c.height;ctx($('hA')).putImageData(d,0,0)})();
+(async()=>{const[a,b]=await Promise.all([load(DEMO[2]),load(DEMO[1])]);put($('hA'),a);put($('hB'),b)})();
 }
 </script></body></html>
