@@ -1,0 +1,7 @@
+# Cứu rỗi người yêu, giải pháp cho đàn ông có vợ
+
+Web chỉnh ảnh chạy hết trên máy người dùng, không gửi ảnh đi đâu.
+
+- Sửa mã trong `nguon/`, rồi chạy `python3 nguon/dang.py` (cần Pillow) để dựng lại `index.html`.
+- `ai/`: MediaPipe tasks-vision 1.4.0 (Apache-2.0). Chữ: Be Vietnam Pro, Phudu (OFL).
+- Ảnh ví dụ: tháp của danielbuechele (CC BY 2.0), tách cà phê của Rachel Michetti (CC0).
