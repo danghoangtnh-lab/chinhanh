@@ -53,6 +53,8 @@ details{border-top:1px solid var(--line)}summary{font-weight:600;padding:12px 0;
 .pal{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;font-size:14px}.pal div{display:grid;grid-template-columns:repeat(8,1fr);height:22px}
 .note{color:var(--dim);font-size:14px}
 dialog{color:var(--ink);background:#fff;border:0;border-radius:10px;max-width:min(94vw,640px);padding:20px}dialog[open]{display:grid;gap:14px;justify-items:start}dialog::backdrop{background:#0009}#dlgI{display:block;max-width:100%;max-height:56dvh}
+#mnD{width:min(94vw,640px)}#mnL{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;width:100%;max-height:50dvh;overflow-y:auto;padding:3px}#mnL:empty{display:none}#mnL button{display:grid;gap:4px;width:100%;padding:0;background:none;font-size:13px;font-weight:400;line-height:1.3;text-align:center;justify-items:stretch}#mnL canvas{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;background:var(--soft);display:block}#mnL span{overflow-wrap:anywhere}#mnL .bad{color:var(--hot)}#mnP{width:100%;accent-color:var(--hot)}
+#top .row{flex-wrap:nowrap;gap:8px}@media(max-width:430px){#top{padding:10px 8px;gap:8px}#top button{padding:8px 13px}}
 #cropWrap{position:relative;touch-action:none;cursor:crosshair;overflow:hidden;line-height:0;justify-self:center}#refC{display:block;max-width:100%;max-height:56dvh}#crop{position:absolute;border:2px solid #fff;box-shadow:0 0 0 2000px #0009;cursor:move}
 #crop i{position:absolute;width:16px;height:16px;background:#fff}#crop i:nth-child(1){left:-2px;top:-2px}#crop i:nth-child(2){right:-2px;top:-2px}#crop i:nth-child(3){left:-2px;bottom:-2px}#crop i:nth-child(4){right:-2px;bottom:-2px}
 @media(min-width:861px){#app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 420px}#top{grid-column:1/-1;border-bottom:1px solid var(--line)}#stage{grid-area:2/1/4/2}#tabs{grid-area:2/2;border:0;border-bottom:1px solid var(--line)}#panel,body:is(.pro,.t3) #panel{grid-area:3/2;max-height:none;padding:24px 20px}#fil{flex-wrap:wrap;overflow:visible;margin:0;padding:3px 0}#fil button{width:86px}#fil canvas{width:86px}#steps{flex-wrap:wrap;margin:0;padding:0}}
@@ -66,7 +68,7 @@ body:not(.edit){background:var(--grain),radial-gradient(90% 80% at 100% 0,#f0a87
 #tab-0[aria-selected=true]::before{background:linear-gradient(110deg,#f8d08f,#f0a878)}#tab-1[aria-selected=true]::before{background:linear-gradient(110deg,#f3b9a4,#d98a96)}#tab-2[aria-selected=true]::before{background:linear-gradient(110deg,#b5d0c4,#84aaa8)}#tab-3[aria-selected=true]::before{background:linear-gradient(110deg,#dcc0d0,#ad8ba8)}
 #steps [aria-pressed=true]{background:var(--btn)}dialog{background:var(--bg)}
 </style></head><body>
-<input type="file" id="srcF" accept="image/*" hidden><input type="file" id="refF" accept="image/*" hidden>
+<input type="file" id="srcF" accept="image/*" hidden><input type="file" id="refF" accept="image/*" hidden><input type="file" id="mnF" accept="image/*" multiple hidden>
 <main id="home">
  <div id="say"><h1><span>Cứu rỗi người yêu, </span>giải pháp cho đàn ông có vợ</h1>
   <p>Đưa tấm ảnh chụp hỏng vào đây. Web kéo sáng mặt, chép màu ảnh TikTok bạn thích, rồi chỉ cách chụp lại cho đẹp.</p>
@@ -76,7 +78,7 @@ body:not(.edit){background:var(--grain),radial-gradient(90% 80% at 100% 0,#f0a87
  <small>Ảnh: Emil Jarfelt, Unsplash (CC0). Bên phải là kết quả thật của web: tự cứu sáng, rồi filter Film sạch.</small></div>
 </main>
 <div id="app">
- <div id="top"><button id="other">Ảnh khác</button><button class="hot" id="dl">Tải ảnh về</button></div>
+ <div id="top"><button id="other">Ảnh khác</button><span class="row"><button id="many">Nhiều ảnh</button><button class="hot" id="dl">Tải ảnh về</button></span></div>
  <div id="stage"><div class="cmp" id="cmpIn"><canvas id="after"></canvas><canvas id="before"></canvas><i id="bar"></i><span id="tgA">Trước</span><span id="tgB">Sau</span><input type="range" id="split" min="0" max="100" value="38" aria-label="Kéo để so trước và sau"></div><p id="msg" role="status"></p></div>
  <div id="panel">
   <section id="p-0" role="tabpanel" aria-labelledby="tab-0"><h2 id="rT"></h2><p id="rS" class="d"></p>
@@ -112,6 +114,7 @@ body:not(.edit){background:var(--grain),radial-gradient(90% 80% at 100% 0,#f0a87
  </div>
 </div>
 <dialog id="cropD"><h2>Lấy màu ở vùng nào?</h2><p class="d">Kéo khung để bỏ chữ, nút bấm và viền đen của TikTok.</p><div id="cropWrap"><canvas id="refC"></canvas><div id="crop"><i></i><i></i><i></i><i></i></div></div><div class="row"><button class="hot" id="cropX">Xong</button><button id="full">Lấy cả ảnh</button></div></dialog>
+<dialog id="mnD"><h2>Áp kiểu này cho nhiều ảnh</h2><p id="mnT" role="status"></p><progress id="mnP" max="1" value="0" hidden></progress><ul id="mnL"></ul><div class="row"><button class="hot" id="mnS" hidden>Tải tất cả</button><button class="hot" id="mnR" hidden>Áp lại kiểu mới</button><button id="mnA">Chọn ảnh</button><button id="mnX">Đóng</button></div></dialog>
 <dialog id="dlg"><p id="dlgT"></p><img id="dlgI" alt="Ảnh đã chỉnh"><div class="row"><button class="hot" id="dlgS">Lưu ảnh</button><button id="dlgX">Đóng</button></div></dialog>
 <!--INLINE_AI-->
 <script id="core">
@@ -185,7 +188,7 @@ $('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:3}[e.key];if(d){go((tab+
 /* ---- vẽ: cứu sáng, rồi tới filter hoặc màu mẫu ---- */
 let bgw;try{bgw=worker(['core'],'serve(core)')}catch{}
 const calc=(c,a,note,mv)=>bgw&&!bgw.dead?bgw.call(c,a,note,mv):core(c,a,note);
-let busy=false,again=false,fast=0,slow;const draw=()=>{if(performance.now()<fast){clearTimeout(slow);slow=setTimeout(draw,200)}if(busy){again=true;return}busy=true;requestAnimationFrame(paint)};
+let keepL,busy=false,again=false,fast=0,slow;const bat={run:null,stop:false,it:[],key:'',at:0};const draw=()=>{if(bat.run)return;if(performance.now()<fast){clearTimeout(slow);slow=setTimeout(draw,200)}if(busy){again=true;return}busy=true;requestAnimationFrame(paint)};
 document.addEventListener('input',e=>{if(e.target.type=='range')fast=performance.now()+180},true); // đang kéo thanh: vẽ bản nhỏ, buông tay mới vẽ bản nét
 const fP=(i,s)=>{const p=FILTERS[i][1];return p&&{...scaleP(p,s),fg:Math.round((p.fg||0)*s),fs:12,fr:50}};
 const cur=()=>tone=='ref'?(S&&R?[P,hold,FILMS.sach,$('fm').value/100]:[null,0]):[tone?{...fP(tone,$('rSt').value/100),fg:+$('rGr').value}:null,FILTERS[tone][2],FILTERS[tone][3],$('rSt').value/100];
@@ -224,15 +227,15 @@ $('refB').onclick=$('refB2').onclick=()=>$('refF').click();$('refF').onchange=e=
 $('cropB').onclick=$('cropB2').onclick=()=>$('cropD').showModal();$('cropX').onclick=()=>$('cropD').close();
 
 /* ---- mở ảnh: hiện ngay, nhìn người, tự cứu sáng ---- */
-async function open(c){src=c;job++;calc('stop').catch(()=>{});rd=null;seen=null;map=null;S=null;stale=true;step=-1;base={...zero()};P=zero();mp=c.demo?0:c.width*c.height/1e6;document.body.classList.add('edit');$('panel').inert=true;$('dl').disabled=true;mid=shrink(c,1400,1400);const see=Math.min(1400,Math.max(900,Math.round(Math.max($('stage').clientWidth,$('stage').clientHeight)*Math.min(devicePixelRatio||1,2)))),v=shrink(mid,see,see),o=c.orig?shrink(c.orig,see,see):v;put($('after'),v);put($('before'),o);$('before').width=v.width;$('before').height=v.height;ctx($('before')).drawImage(o,0,0,v.width,v.height);size();tell('Đang xem ảnh…',1);await frame();
+async function open(c){if(bat.run){bat.stop=true;await bat.run}src=c;job++;calc('stop').catch(()=>{});rd=null;seen=null;map=null;S=null;stale=true;step=-1;base={...zero()};P=zero();mp=c.demo?0:c.width*c.height/1e6;document.body.classList.add('edit');$('panel').inert=true;$('dl').disabled=$('many').disabled=true;mid=shrink(c,1400,1400);const see=Math.min(1400,Math.max(900,Math.round(Math.max($('stage').clientWidth,$('stage').clientHeight)*Math.min(devicePixelRatio||1,2)))),v=shrink(mid,see,see),o=c.orig?shrink(c.orig,see,see):v;put($('after'),v);put($('before'),o);$('before').width=v.width;$('before').height=v.height;ctx($('before')).drawImage(o,0,0,v.width,v.height);size();tell('Đang xem ảnh…',1);await frame();
   let raw=null,err='';try{raw=await EYE.look(shrink(mid,1024,1024),t=>{if(c==src)tell(t,1)})}catch(e){console.error('AI:',e?.message||e);err=whyAI(e)}
-  if(c!=src)return;seen={raw};const t0=tiny(mid),sm=shrink(v,560,560),{map:m,auto:au,l}=await calc('load',{raw,px:data(shrink(mid,640,640)),big:data(v),small:data(sm)});if(c!=src)return;map=m;
+  if(c!=src)return;seen={raw};const t0=tiny(mid),sm=shrink(v,560,560),{map:m,auto:au,l}=await calc('load',keepL={raw,px:data(shrink(mid,640,640)),big:data(v),small:data(sm)});if(c!=src)return;map=m;
   rd={t:true,o:data($('before')),auto:au,S0:sample(t0.data)};$('rT').textContent=l.title;$('rS').textContent=err?err+(au.up?' Web tạm kéo sáng theo vùng tối của cả ảnh.':' Mặt tối thì kéo thanh Sáng vùng tối ở dưới.'):l.sub;$('rUpN').textContent=map?'Sáng người':'Sáng vùng tối';list($('rL'),l.it,{ok:'Ổn',fix:'Đã cứu',redo:'Khó cứu',note:'Để ý'});
-  rSet(au);gArgs=[raw,t0,err];if(tab==3)grade(...gArgs);thumbs();$('panel').inert=false;$('dl').disabled=false;tell(au.up||au.hi?'Web đã chỉnh giúp, kéo vạch để so.':l.title+'.');if(ref&&tone=='ref')await match()}
+  rSet(au);gArgs=[raw,t0,err];if(tab==3)grade(...gArgs);thumbs();$('panel').inert=false;$('dl').disabled=$('many').disabled=false;tell(au.up||au.hi?'Web đã chỉnh giúp, kéo vạch để so.':l.title+'.');if(ref&&tone=='ref')await match()}
 const takeSrc=async f=>{if(!f)return;const was=src;try{tell('Đang mở ảnh…',1);await open(await load(f))}catch(e){if(was)tell(e.message);else popup(e.message)}};
 $('go').onclick=$('other').onclick=()=>{EYE.warm();$('srcF').click()};$('srcF').onchange=e=>{takeSrc(e.target.files[0]);e.target.value=''};
 $('demo').onclick=async()=>{const b=await load(DEMO[1]);b.demo=true;if(!ref){ref=await load(DEMO[0]);put($('refC'),shrink(ref,900,900));crop=autoCrop(ref);drawCrop();stale=true}setLook(1);go(1);await open(b)};
-{let n=0;const d=document.body;addEventListener('dragenter',()=>{n++;d.classList.add('drop')});addEventListener('dragleave',()=>{if(--n<=0){n=0;d.classList.remove('drop')}});addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();n=0;d.classList.remove('drop');const f=e.dataTransfer.files[0];d.classList.contains('edit')&&tab==2&&rd?.t?takeRef(f):takeSrc(f)})}
+{let n=0;const d=document.body;addEventListener('dragenter',()=>{n++;d.classList.add('drop')});addEventListener('dragleave',()=>{if(--n<=0){n=0;d.classList.remove('drop')}});addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();n=0;d.classList.remove('drop');const f=e.dataTransfer.files[0];if(e.dataTransfer.files.length>1&&rd?.t&&!$('many').disabled)return addMany(e.dataTransfer.files);d.classList.contains('edit')&&tab==2&&rd?.t?takeRef(f):takeSrc(f)})}
 
 /* ---- chấm ảnh ---- */
 const cropped=(c,q)=>{const o=mk(Math.max(1,Math.round((q[2]-q[0])*c.width)),Math.max(1,Math.round((q[3]-q[1])*c.height)));ctx(o).drawImage(c,-q[0]*c.width,-q[1]*c.height);return o};let jd;
@@ -297,6 +300,40 @@ async function render1(c){const[p,s,f,fa]=cur(),im=data(c),r=await calc('export'
 async function full(){let c=src,b;try{b=await render1(c)}catch(e){console.error(e);if(c.width*c.height<=16.1e6)throw new Error('Máy không đủ bộ nhớ để xuất ảnh này.');tell('Máy hơi yếu, đang xuất bản nhỏ hơn…',1);c=cut16(c);b=await render1(c)}
   const n=(w,h)=>`${w} × ${h}`,small=src.ow&&src.ow*src.oh>c.width*c.height*1.01||c!=src;outInfo=small?`Ảnh ra ${n(c.width,c.height)}, nhỏ hơn ảnh gốc ${n(src.ow||src.width,src.oh||src.height)} vì máy này không xuất nổi cỡ lớn hơn.`:`Ảnh ra ${n(c.width,c.height)}, đúng cỡ gốc.`;return b}
 $('dl').onclick=async()=>{$('dl').disabled=true;try{const b=await full();if(phone){tell('');popup(outInfo+' Bấm Lưu ảnh, hoặc nhấn giữ vào ảnh rồi chọn lưu.',b);$('dl').disabled=false;return}const m=await save('anh-da-chinh.jpg',b);tell(m?m+' '+outInfo:'');if(!m)popup(outInfo+' Nhấn giữ ảnh (hoặc bấm chuột phải) rồi chọn lưu ảnh.',b)}catch(x){tell(x.message)}$('dl').disabled=false};
+/* ---- nhiều ảnh: cùng một kiểu màu, mỗi ảnh tự cứu sáng và tự tìm người ---- */
+const MAXN=iOS?30:phone?40:100,lookKey=()=>JSON.stringify([cur(),rQ.up,rQ.hi]);
+const CRC=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n}),crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^c>>>8;return~c>>>0};
+function zipAll(a){const e=new TextEncoder,out=[],dir=[];let at=0;for(const x of a){const n=e.encode(x.name),h=(sig,extra)=>{const b=new Uint8Array((extra?46:30)+n.length),v=new DataView(b.buffer);let o=0;const w2=x=>{v.setUint16(o,x,true);o+=2},w4=x=>{v.setUint32(o,x,true);o+=4};w4(sig);if(extra)w2(20);w2(20);w2(0x800);w2(0);w2(0);w2(0x21);w4(x.crc);w4(x.blob.size);w4(x.blob.size);w2(n.length);w2(0);if(extra){w2(0);w2(0);w2(0);w4(0);w4(at)}b.set(n,o);return b};
+    const l=h(0x04034b50);dir.push(h(0x02014b50,1));out.push(l,x.blob);at+=l.length+x.blob.size}
+  const size=dir.reduce((t,d)=>t+d.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,a.length,true);z.setUint16(10,a.length,true);z.setUint32(12,size,true);z.setUint32(16,at,true);return new Blob([...out,...dir,z.buffer],{type:'application/zip'})}
+async function oneOf(f,look,k){ // k: người dùng đã kéo cứu sáng mạnh hay nhẹ hơn mức web chọn bao nhiêu
+  let c=await load(f);const ow=c.ow,oh=c.oh,run=async()=>{const m=shrink(c,1024,1024);let raw=null;try{raw=await EYE.look(m,()=>{})}catch(e){console.error('AI:',e?.message||e);bat.blind=true}
+    const s=data(shrink(m,560,560)),{auto}=await calc('load',{raw,px:data(shrink(m,640,640)),big:s,small:s}),q={up:clamp(auto.up*k.up,0,1),hi:clamp(auto.hi*k.hi,0,1),skin:auto.skin},im=data(c),r=await calc('export',{im,q,...look},()=>{},[im.data.buffer]),o=mk(r.width,r.height);ctx(o).putImageData(r,0,0);
+    const b=await new Promise((y,n)=>o.toBlob(b=>b?y(b):n(new Error('bộ nhớ')),'image/jpeg',.97)),t=shrink(o,240,300);o.width=0;return{b,t}};
+  let r;try{r=await run()}catch(e){console.error(e);if(c.width*c.height<=16.1e6)throw new Error('Máy không đủ bộ nhớ.');c=cut16(c);r=await run()}
+  const small=ow*oh>c.width*c.height*1.01;c.width=0;return{blob:r.b,crc:crc(new Uint8Array(await r.b.arrayBuffer())),t:r.t,small}}
+const okN=()=>bat.it.filter(x=>x.blob),mb=1048576;
+// điện thoại lưu qua bảng chia sẻ, mỗi lượt tối đa 10 ảnh và khoảng 45 MB
+const nextShare=()=>{const a=okN();if(bat.at>=a.length)bat.at=0;const o=[];let z=0;for(const x of a.slice(bat.at,bat.at+10)){if(o.length&&z+x.blob.size>45*mb)break;z+=x.blob.size;o.push(new File([x.blob],x.name,{type:'image/jpeg'}))}return o};
+const canMany=()=>{const o=phone?nextShare():[];return!!o.length&&!!navigator.canShare?.({files:o})};
+function manyUI(){const a=okN(),n=a.length,all=bat.it.length,run=!!bat.run,old=!run&&all&&bat.key!=lookKey();$('mnP').hidden=!run;$('mnP').value=all?bat.it.filter(x=>x.blob||x.err).length/all:0;
+  $('mnA').disabled=run;$('mnA').textContent=all?'Thêm ảnh':'Chọn ảnh';$('mnA').classList.toggle('hot',!all);const wait=bat.it.filter(x=>!x.blob&&!x.err).length;$('mnR').hidden=run||!old&&!wait;$('mnR').textContent=old?'Áp lại kiểu mới':`Làm tiếp ${wait} ảnh`;$('mnR').classList.toggle('hot',!!old);$('mnS').hidden=run||!n||old;$('mnX').textContent=run?'Dừng':'Đóng';
+  if(!run&&n){const o=canMany()?nextShare():null;$('mnS').textContent=!o?`Tải ${n} ảnh`:o.length==n?`Lưu ${n} ảnh`:o.length>1?`Lưu ảnh ${bat.at+1} đến ${bat.at+o.length}`:`Lưu ảnh ${bat.at+1}`}
+  const bad=bat.it.filter(x=>x.err).length,small=a.filter(x=>x.small).length;$('mnT').textContent=!all?'Chọn các ảnh muốn dùng cùng màu với ảnh đang mở. Web tự kéo sáng riêng từng ảnh.':run?`Đang làm ${Math.min(all,bat.it.filter(x=>x.blob||x.err).length+1)} trên ${all} ảnh. Đừng đóng trang này.`:old?'Bạn vừa đổi màu. Các ảnh dưới đây vẫn theo kiểu cũ.':
+    `Xong ${n} ảnh.${wait?` Còn ${wait} ảnh chưa làm.`:''}${bad?` ${bad} ảnh không mở hoặc không làm được.`:''}${small?` ${small} ảnh ra nhỏ hơn ảnh gốc vì máy này không xuất nổi cỡ lớn hơn.`:''}${bat.blind?' AI không chạy nên màu da chưa được giữ riêng.':''} Bấm vào ảnh nào chưa ưng để mở ra chỉnh riêng.`+(bat.cut?` Mỗi lượt tối đa ${MAXN} ảnh, đã bỏ bớt ${bat.cut} ảnh.`:'')}
+function cell(x){const l=el('li'),b=el('button');x.cv=mk(1,1);x.sp=el('span','Đang chờ');b.append(x.cv,x.sp);b.setAttribute('aria-label','Mở để chỉnh riêng: '+x.f.name);b.onclick=()=>{$('mnD').close();takeSrc(x.f)};l.append(b);return l}
+async function runMany(){const todo=bat.it.filter(x=>!x.blob&&!x.err);if(!todo.length||bat.run)return manyUI();const[p,s,f,fa]=cur(),look=structuredClone({p,s,f,fa}),A=rd.auto,k={up:A.up>.02?rQ.up/A.up:1,hi:A.hi>.02?rQ.hi/A.hi:1},c=src;bat.key=lookKey();bat.stop=false;bat.at=0;let done;bat.run=new Promise(r=>done=r);manyUI();
+  try{while(busy)await new Promise(r=>setTimeout(r,30));for(const x of todo){if(bat.stop)break;x.sp.textContent='Đang làm…';x.sp.className='';try{Object.assign(x,await oneOf(x.f,look,k));put(x.cv,x.t);x.t=null;x.sp.textContent='Xong'}catch(e){console.error(e);x.err=e.message||'Lỗi';x.sp.textContent=x.err;x.sp.className='bad'}manyUI();await frame()}
+    for(const x of bat.it)if(!x.blob&&!x.err)x.sp.textContent='Chưa làm';
+    if(c==src&&keepL)await calc('load',keepL)}catch(e){console.error(e)}bat.run=null;done();manyUI();draw()}
+function addMany(fs){const seen=new Set(bat.it.map(x=>x.f.name+x.f.size+x.f.lastModified)),a=[...fs].filter(f=>!seen.has(f.name+f.size+f.lastModified)),room=Math.max(0,MAXN-bat.it.length),used=new Set(bat.it.map(x=>x.name));bat.cut=Math.max(0,a.length-room);if(!bat.it.length)bat.blind=false;
+  if(bat.it.length&&bat.key!=lookKey())redo();for(const f of a.slice(0,room)){const b=f.name.replace(/\.[^.]*$/,'').replace(/[\\/:*?"<>|]/g,'-')||'anh';let n=b+'-da-chinh.jpg';for(let i=2;used.has(n);i++)n=`${b}-da-chinh-${i}.jpg`;used.add(n);const x={f,name:n};bat.it.push(x);$('mnL').append(cell(x))}
+  if(!$('mnD').open)$('mnD').showModal();runMany()}
+const redo=()=>{for(const x of bat.it){x.blob=x.err=null;x.sp.textContent='Đang chờ';x.sp.className=''}bat.blind=false};
+$('many').onclick=()=>{manyUI();$('mnD').showModal()};$('mnA').onclick=()=>$('mnF').click();$('mnF').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addMany(f)};$('mnR').onclick=()=>{if(bat.key!=lookKey())redo();runMany()};
+$('mnX').onclick=()=>{if(bat.run){bat.stop=true;$('mnT').textContent='Đang dừng sau ảnh này…'}else $('mnD').close()};$('mnD').addEventListener('cancel',e=>{if(bat.run)e.preventDefault()});
+$('mnS').onclick=async()=>{if(canMany()){const o=nextShare();try{await navigator.share({files:o});bat.at+=o.length;const end=bat.at>=okN().length;manyUI();if(end)$('mnT').textContent='Đã đưa hết ảnh sang bảng lưu.'}catch(e){if(e.name!='AbortError'){$('mnT').textContent='Máy không cho lưu nhiều ảnh một lúc, web tải về một tệp zip.';link('anh-da-chinh.zip',zipAll(okN()))}}return}
+  const a=okN(),m=a.length==1?await save(a[0].name,a[0].blob):await save('anh-da-chinh.zip',zipAll(a));$('mnT').textContent=m?m+(a.length>1?' Giải nén ra là thấy đủ ảnh.':''):'Chỗ này không cho tải tệp.'};
 const preset=async(n,t,more)=>{const m=inClaude?await save(n+'.zip',new Blob([zip(n+'.xmp',t)])):await save(n+'.xmp',new Blob([t],{type:'application/octet-stream'}));tell(m?m+more:'Chỗ này không cho tải tệp. Dùng nút Chép thông số nhé.')};
 $('rX').onclick=()=>preset('filter-'+tone,xmp(tidy(cur()[0]),FILTERS[tone][0]),' Preset chỉ có màu filter, chưa có phần cứu sáng và quầng sáng film.');
 $('dlX').onclick=()=>preset('chep-mau',xmp(P,'Chép màu '+new Date().toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})),inClaude?' Giải nén ra tệp .xmp rồi nhập vào Lightroom ở mục Presets.':'');
