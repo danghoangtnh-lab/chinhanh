@@ -73,7 +73,7 @@ body:not(.edit){background:var(--grain),radial-gradient(90% 80% at 100% 0,#f0a87
   <button class="hot" id="go">Chọn ảnh</button>
   <div><small>Miễn phí, không đóng dấu, ảnh không rời máy bạn.</small><button class="txt" id="demo">Thử bằng ảnh ví dụ</button></div></div>
  <div><div class="cmp" id="hero"><canvas id="hA"></canvas><canvas id="hB"></canvas><i id="hL"></i><span>Trước</span><span>Sau</span><input type="range" id="hS" min="0" max="100" value="50" aria-label="Kéo để so trước và sau"></div>
- <small>Ảnh: danielbuechele (CC BY 2.0), chép màu từ một tách cà phê của Rachel Michetti (CC0).</small></div>
+ <small>Ảnh: danielbuechele (CC BY 2.0), chép màu từ ảnh nắng sớm của Greg Zaal, Poly Haven (CC0).</small></div>
 </main>
 <div id="app">
  <div id="top"><button id="other">Ảnh khác</button><button class="hot" id="dl">Tải ảnh về</button></div>
@@ -298,6 +298,6 @@ $('dlX').onclick=()=>preset('chep-mau',xmp(P,'Chép màu '+new Date().toLocaleSt
 $('cp').onclick=async()=>{const n=v=>(v>0?'+':'')+v,t=G.map(([g,rows])=>g+'\n'+rows.map(([a,,q,i])=>'  '+a+': '+(q=='cv'?curveY(P)[i]:q[0]=='g'||FREE.includes(q)?(i==null?P[q]:P[q][i]):n(i==null?P[q]:P[q][i]))).join('\n')).join('\n');
   try{await navigator.clipboard.writeText(t);tell('Đã chép toàn bộ thông số.')}catch{tell('Trình duyệt chặn chép. Hãy xem số ở bảng bên dưới.')}};
 fields();curve();go({'#cham-anh':3,'#chep-mau':2}[location.hash]||0);setLook(0);
-(async()=>{const c=await load(DEMO[1]),im=data(c),d=new ImageData(im.data.slice(),c.width,c.height),p={"exp":-0.2,"con":-14,"hi":-57,"sh":-12,"wh":4,"bl":-30,"temp":58,"tint":23,"vib":52,"sat":39,"cv":[-3,5,-3,-10,0],"gs":[305,30],"gm":[341,38],"gh":[107,9],"h":[-8,-1,-32,0,0,0,0,0],"s":[4,32,45,-1,0,0,0,0],"l":[7,8,24,-1,0,-1,0,0],"sharp":0,"fg":0,"fs":25,"fr":50};applyLut(bake(p),im.data,d.data);put($('hB'),c);$('hA').width=c.width;$('hA').height=c.height;ctx($('hA')).putImageData(d,0,0)})();
+(async()=>{const c=await load(DEMO[1]),im=data(c),d=new ImageData(im.data.slice(),c.width,c.height),p={"exp":0.8,"con":-56,"hi":-100,"sh":-5,"wh":4,"bl":9,"temp":24,"tint":-4,"vib":19,"sat":30,"cv":[36,3,-2,-16,0],"gs":[105,22],"gm":[199,5],"gh":[337,9],"h":[-1,3,-2,0,0,1,0,0],"s":[2,4,24,-1,-2,-1,0,0],"l":[3,-4,-4,1,-4,-7,0,1],"sharp":0,"fg":0,"fs":25,"fr":50},t=toneMap(im,null);rescue(im.data,d.data,c.width,t,autoLight(lightRead(im,t,null)));applyLut(bake(scaleP(p,.85)),d.data,d.data);put($('hB'),c);$('hA').width=c.width;$('hA').height=c.height;ctx($('hA')).putImageData(d,0,0)})();
 }
 </script></body></html>
