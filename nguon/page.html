@@ -14,7 +14,7 @@ button:hover{background:#e8d0c4}button:disabled{opacity:.4;cursor:default}button
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .cmp{position:relative;line-height:0;user-select:none}.cmp canvas{display:block;width:100%}.cmp canvas+canvas{position:absolute;inset:0;height:100%}
 .cmp i{position:absolute;top:0;bottom:0;width:2px;background:#fff;transform:translateX(-1px);pointer-events:none}.cmp i::after{content:"";position:absolute;top:72%;left:50%;width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid #0004;transform:translate(-50%,-50%)}
-.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}.cmp:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.cmp{cursor:ew-resize;touch-action:pan-y}.cmp input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.cmp:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .cmp span{position:absolute;top:10px;left:10px;background:#000a;color:#fff;font-size:13px;line-height:1.4;padding:3px 10px;border-radius:6px;pointer-events:none}.cmp span+span{left:auto;right:10px}
 
 #home{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding:24px max(5vw,16px);max-width:1360px;margin:auto}
@@ -166,6 +166,9 @@ const frame=()=>new Promise(r=>setTimeout(r));
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 let msgT;const tell=(t,stay)=>{clearTimeout(msgT);$('msg').textContent=t;if(t&&!stay)msgT=setTimeout(()=>$('msg').textContent='',3500)};
 const wipe=(s,b,l)=>{const f=()=>{const v=$(s).value;$(b).style.clipPath=`inset(0 ${100-v}% 0 0)`;$(l).style.left=v+'%'};$(s).oninput=f;f();return f};
+// kéo ở bất kỳ chỗ nào trên ảnh; không dựa vào thanh trượt của trình duyệt vì iPhone bắt phải chạm đúng cục tròn
+for(const[box,id]of[['hero','hS'],['cmpIn','split']]){const w=$(box),i=$(id);let on=false;const at=e=>{const b=w.getBoundingClientRect();i.value=clamp((e.clientX-b.left)/b.width*100,0,100);i.oninput()};
+  w.addEventListener('pointerdown',e=>{if(i.hidden||e.button)return;on=true;try{w.setPointerCapture(e.pointerId)}catch{}at(e);if(e.pointerType=='mouse')e.preventDefault()});w.addEventListener('pointermove',e=>{if(on)at(e)});for(const t of['pointerup','pointercancel'])w.addEventListener(t,()=>on=false)}
 const split=wipe('split','before','bar'),hsplit=wipe('hS','hB','hL');
 const FREE=['sharp','fg','fs','fr'];let grainSet=false;const noiseOf=(c,r)=>{const d=data(shrink(c,1400,1400,r));return noise(d.data,d.width,d.height)};
 
