@@ -89,7 +89,7 @@ body:not(.edit){background:var(--grain),radial-gradient(90% 80% at 100% 0,#f0a87
   <section id="p-0" role="tabpanel" aria-labelledby="tab-0"><h2 id="rT"></h2><p id="rS" class="d"></p>
    <label class="sl"><span id="rUpN">Sáng người</span><input type="range" id="rUp" min="0" max="100"><output id="rUpO"></output></label><label class="sl"><span>Dịu chỗ cháy</span><input type="range" id="rHi" min="0" max="100"><output id="rHiO"></output></label>
    <button class="txt" id="rAuto" style="justify-self:start">Về mức web chọn</button><ul id="rL" class="li"></ul></section>
-  <section id="p-1" role="tabpanel" aria-labelledby="tab-1"><div id="fil" role="group" aria-label="Chọn filter"></div><label class="sl" id="rStL" hidden><span>Độ đậm</span><input type="range" id="rSt" min="10" max="100" value="100"><output id="rStO">100%</output></label><button class="txt" id="rX" hidden style="justify-self:start">Tải filter này cho Lightroom</button></section>
+  <section id="p-1" role="tabpanel" aria-labelledby="tab-1"><div id="fil" role="group" aria-label="Chọn filter"></div><label class="sl" id="rStL" hidden><span>Độ đậm</span><input type="range" id="rSt" min="10" max="100" value="100"><output id="rStO">100%</output></label><label class="sl" id="rGrL" hidden><span>Hạt film</span><input type="range" id="rGr" min="0" max="50" value="0"><output id="rGrO">0</output></label><button class="txt" id="rX" hidden style="justify-self:start">Tải filter này cho Lightroom</button></section>
   <section id="p-2" role="tabpanel" aria-labelledby="tab-2">
    <div id="rfOff" class="li"><h2>Muốn màu giống ảnh nào?</h2><p class="d">Chụp màn hình tấm TikTok bạn thích rồi đưa vào. Web chỉnh ảnh của bạn theo màu đó và giữ nguyên màu da.</p><button class="hot" id="refB" style="justify-self:start">Chọn ảnh mẫu</button></div>
    <div id="rfOn" hidden><div id="rfTop"><button class="pic" id="cropB" aria-label="Chọn vùng lấy màu trên ảnh mẫu"><canvas id="refT"></canvas></button><div><b id="lk1"></b> <span id="lk0"></span><div class="row"><button class="txt" id="cropB2">Chọn vùng</button><button class="txt" id="refB2">Đổi ảnh mẫu</button></div></div></div>
@@ -379,17 +379,17 @@ function grainTile(){ // nhiễu Gauss làm mềm, mỗi hạt rộng khoảng 3
   for(let p=0;p<2;p++){for(let y=0;y<GT;y++)for(let x=0;x<GT;x++){const r=y*GT;b[r+x]=a[r+(x-1&m)]+a[r+x]+a[r+(x+1&m)]}
     for(let y=0;y<GT;y++)for(let x=0;x<GT;x++)a[y*GT+x]=b[(y-1&m)*GT+x]+b[y*GT+x]+b[(y+1&m)*GT+x]}
   let v=0;for(const x of a)v+=x*x;v=1/Math.sqrt(v/n);for(let i=0;i<n;i++)a[i]*=v;return GTILE=a}
-function addGrain(d,w,h,p,y0=0,y1=h){ // cỡ hạt tính theo cạnh dài, nên bản xem trước và ảnh gốc nhìn như nhau
+function addGrain(d,w,h,p,map=null){ // cỡ hạt tính theo cạnh dài, nên bản xem trước và ảnh gốc nhìn như nhau; trên da hạt nhẹ hơn hẳn để mặt không bị rỗ
   if(!p.fg)return;const T=grainTile(),m=GT-1,cell=Math.max(w,h)/1900*(.45+p.fs/45),q=3/cell,q2=q*.41,A=p.fg*.2,ro=p.fr/100*.75,c1=Math.sqrt(1-ro*ro);
-  for(let y=y0;y<y1;y++){const ty=(y*q&m)*GT,sx=y*q*1.37&m,uy=(y*q2+311&m)*GT;for(let x=0,i=y*w*4;x<w;x++,i+=4){
-    const f=T[ty+(x*q&m)]*.8+T[(x*q*1.37+97&m)*GT+sx]*.6,z=T[uy+(x*q2&m)],Y=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;
-    const e=(f*c1+z*ro)*A*(.35+2.6*Y*(1-Y)); // rõ nhất ở vùng trung
+  const at=(u,v)=>{const x=u|0,y=v|0,f=u-x,g=v-y,a=(y&m)*GT,b=(y+1&m)*GT,i=x&m,j=x+1&m;return(T[a+i]*(1-f)+T[a+j]*f)*(1-g)+(T[b+i]*(1-f)+T[b+j]*f)*g}; // nội suy, để hạt không thành vân kẻ ô
+  for(let y=0;y<h;y++){const r=map?Math.min(map.h-1,(y+.5)/h*map.h|0)*map.w:0,mx=map?map.w/w:0;for(let x=0,i=y*w*4;x<w;x++,i+=4){let k=A;if(map){const j=r+((x+.5)*mx|0);k*=1-.7*Math.max(map.K[j],.5*map.M[j])}
+    const Y=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255,e=(at(x*q,y*q)*c1*1.15+at(x*q2+97,y*q2+311)*ro)*k*(.2+2.9*Y*(1-Y)); // rõ nhất ở vùng trung, vùng tối chỉ phớt nhẹ
     d[i]+=e;d[i+1]+=e;d[i+2]+=e}}}
 function noise(px,w,h){ // mức nhiễu ở các mảng phẳng, đơn vị mức sáng 0..255
   const Y=new Float32Array(w*h);for(let i=0;i<w*h;i++)Y[i]=.2126*px[i*4]+.7152*px[i*4+1]+.0722*px[i*4+2];
   const B=16,v=[];for(let y=1;y+B<h;y+=B)for(let x=1;x+B<w;x+=B){let s=0,m=0,c=0;for(let j=y;j<y+B;j++)for(let i=x;i<x+B;i++){const k=j*w+i,r=Y[k]-(Y[k-1]+Y[k+1]+Y[k-w]+Y[k+w])/4;s+=r*r;m+=Y[k];c++}m/=c;if(m>35&&m<225)v.push(Math.sqrt(s/c))}
   if(v.length<12)return 0;v.sort((a,b)=>a-b);return v[v.length*.2|0]}
-function guessGrain(r,s){const m=Math.sqrt(Math.max(0,r*r-s*s));return m<1.5?0:clamp(Math.round((m-1)*6.5+6),0,45)} // trừ phần nhiễu ảnh của bạn đã có sẵn
+function guessGrain(r,s){const m=Math.sqrt(Math.max(0,r*r-s*s));return m<1.5?0:clamp(Math.round((m-1)*3+3),0,14)} // trừ phần nhiễu ảnh của bạn đã có sẵn
 
 
 /* ---------- Chụp lại thế nào ---------- */
@@ -526,11 +526,11 @@ const mixP=o=>{const p={...zero(),...o};for(const k of["h","s","l"])p[k]=Array.f
 const FILTERS=[['Không',null,1], // [tên, thông số, mức giữ màu da]
   ['Trong trẻo',mixP({exp:.25,con:-10,hi:-30,sh:32,temp:-18,tint:5,sat:-10,vib:22,gh:[210,16],gs:[215,8],l:{1:18,2:14,3:12,5:14}}),.55],
   ['Kem sữa',mixP({exp:.15,con:-32,hi:-15,sh:26,bl:48,temp:18,sat:-28,gh:[45,32],gs:[30,20],l:{1:12,2:10}}),.45],
-  ['Film ấm',mixP({con:24,bl:38,hi:-42,sh:10,temp:22,sat:-12,gs:[185,34],gh:[42,36],h:{3:-45,5:-20},s:{3:-35,5:-25},fg:24}),.45],
-  ['Rêu phim',mixP({con:24,bl:26,hi:-32,sat:-26,temp:-4,tint:-12,gs:[160,42],gh:[52,26],h:{2:25,3:40},s:{0:-15,2:-35,3:-50,5:-40},l:{3:-28},fg:20}),.55],
+  ['Film ấm',mixP({con:24,bl:38,hi:-42,sh:10,temp:22,sat:-12,gs:[185,34],gh:[42,36],h:{3:-45,5:-20},s:{3:-35,5:-25},fg:9}),.45],
+  ['Rêu phim',mixP({con:24,bl:26,hi:-32,sat:-26,temp:-4,tint:-12,gs:[160,42],gh:[52,26],h:{2:25,3:40},s:{0:-15,2:-35,3:-50,5:-40},l:{3:-28},fg:8}),.55],
   ['Hồng đào',mixP({exp:.18,con:-18,sh:14,bl:28,tint:22,temp:6,sat:-10,gh:[345,34],gs:[315,20],s:{3:-35},l:{0:12,1:12}}),.45],
   ['Đêm phố',mixP({con:38,hi:-45,sh:12,temp:-14,vib:26,gs:[222,48],gh:[32,42],s:{3:-35},h:{5:-18}}),.6],
-  ['Đen trắng',mixP({sat:-100,con:32,bl:8,hi:-14,fg:26}),0]];
+  ['Đen trắng',mixP({sat:-100,con:32,bl:8,hi:-14,fg:13}),0]];
 
 /* ---------- Phần tính nặng: chạy ngầm trong Worker; không mở được Worker thì chạy ngay trên trang ---------- */
 const CORE={im:null,fit:0};
@@ -541,13 +541,13 @@ async function core(c,a,note=()=>{}){const nap=()=>new Promise(r=>setTimeout(r))
   if(c=='lift')return new ImageData(lifted('small',a.q).slice(),im.small.width,im.small.height);
   if(c=='render'){const s=im[a.k],w=s.width,h=s.height,L=lifted(a.k,a.q),d=L.slice(),p=a.p,out={im:new ImageData(d,w,h)};
     if(a.on){applyLut(bake(upTo(p,a.step)),L,d);const b=new Uint8ClampedArray(L.length);applyLut(bake(upTo(p,a.step-1)),L,b);out.before=new ImageData(b,w,h)}
-    else if(p){applyLut(bake(p),L,d);protect(L,d,w,im.map,a.s);if(p.sharp)sharpen(d,w,h,p.sharp);addGrain(d,w,h,p)}return out}
+    else if(p){applyLut(bake(p),L,d);protect(L,d,w,im.map,a.s);if(p.sharp)sharpen(d,w,h,p.sharp);addGrain(d,w,h,p,im.map)}return out}
   if(c=='thumbs')return a.ps.map(([p,s])=>{const d=new Uint8ClampedArray(a.im.data);if(p){applyLut(bake(p),a.im.data,d);protect(a.im.data,d,a.im.width,im.map,s)}return new ImageData(d,a.im.width,a.im.height)});
   if(c=='stop'){CORE.fit++;return}
   if(c=='fit'){const id=++CORE.fit;return fit(a.S,a.R,async q=>{note(q);await nap();if(id!=CORE.fit)throw 0},true,a.hold).catch(e=>{if(e)throw e;return null})}
   if(c=='export'){const from=a.im.data,W=a.im.width,H=a.im.height,d=new Uint8ClampedArray(from.length),{p,s,q}=a,lut=p&&bake(p),{t,map}=im;
     for(let y=0;y<H;y+=160){const h=Math.min(160,H-y),i=y*W*4,j=(y+h)*W*4,e=d.subarray(i,j);if(q.up||q.hi)rescue(from,e,W,t,q,y,H,h);else e.set(from.subarray(i,j));if(p){const old=e.slice();applyLut(lut,e,e);protect(old,e,W,map,s,y,H,h)}note(y/H);await nap()}
-    if(p){if(p.sharp)sharpen(d,W,H,p.sharp);addGrain(d,W,H,p)}return new ImageData(d,W,H)}}
+    if(p){if(p.sharp)sharpen(d,W,H,p.sharp);addGrain(d,W,H,p,map)}return new ImageData(d,W,H)}}
 // chạy trong Worker: nhận lệnh, trả kết quả
 function serve(run){self.onmessage=async({data:{id,c,a}})=>{const note=v=>postMessage({id,note:v});try{const r=await run(c,a,note),mv=[];for(const x of[r,r?.im,r?.before,...(Array.isArray(r)?r:[])])if(x instanceof ImageData)mv.push(x.data.buffer);postMessage({id,r},mv)}catch(e){postMessage({id,e:String(e?.message||e)})}}}
 function worker(ids,boot){ // gọi như hàm thường, trả Promise
@@ -668,11 +668,13 @@ const $=i=>document.getElementById(i),DEMO=["data:image/jpeg;base64,/9j/4AAQSkZJ
 let hold=1,map=null,seen=null,man=null,ref,src,crop=[0,0,1,1],base=zero(),auto=zero(),P=zero(),k=1,S,R,job=0,hist=[],mp=0,rd=null,rQ={up:0,hi:0},tone=0,stale=true,tab=0,Lc,mid,step=-1,thOld=true,gArgs=null;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const ctx=(c)=>c.getContext('2d',{willReadFrequently:true});
+// giữ nguyên cỡ ảnh gốc; iPhone không cho vẽ khung quá 16,7 triệu điểm, điện thoại ít bộ nhớ thì nhẹ tay hơn
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,MAXPX=iOS?16.7e6:matchMedia('(pointer:coarse)').matches?(navigator.deviceMemory||4)>=6?50e6:25e6:80e6;
 async function load(f){ // ảnh -> canvas sRGB, đã xoay đúng chiều
   const u=typeof f=='string'?f:URL.createObjectURL(f),im=new Image;im.src=u;
   try{await im.decode()}catch{throw new Error(/\.(hei[cf])$/i.test(f.name||'')?'Trình duyệt này không mở được HEIC. Hãy đổi sang JPEG rồi thử lại.':/\.(cr[23]|nef|arw|raf|dng|orf|rw2)$/i.test(f.name||'')?'Web chưa đọc được ảnh RAW. Hãy xuất ra JPEG rồi thử lại.':'Không mở được tệp này. Hãy thử ảnh JPEG hoặc PNG.')}
-  const s=Math.min(1,Math.sqrt(16e6/(im.naturalWidth*im.naturalHeight))),c=mk(Math.round(im.naturalWidth*s),Math.round(im.naturalHeight*s)),x=ctx(c);
-  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);if(typeof f!='string')URL.revokeObjectURL(u);c.shrunk=s<1;return c}
+  const s=Math.min(1,Math.sqrt(MAXPX/(im.naturalWidth*im.naturalHeight))),c=mk(Math.round(im.naturalWidth*s),Math.round(im.naturalHeight*s)),x=ctx(c);
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);if(typeof f!='string')URL.revokeObjectURL(u);c.ow=im.naturalWidth;c.oh=im.naturalHeight;try{ctx(c).getImageData(0,0,1,1)}catch{throw new Error('Ảnh lớn quá, máy này không mở nổi.')}return c}
 function shrink(c,W,H,r=[0,0,1,1]){ // thu nhỏ từng nấc cho mượt
   let sx=r[0]*c.width,sy=r[1]*c.height,sw=Math.max(1,(r[2]-r[0])*c.width),sh=Math.max(1,(r[3]-r[1])*c.height),z=c;const q=Math.min(1,Math.min(W/sw,H/sh)),w=Math.max(1,Math.round(sw*q)),h=Math.max(1,Math.round(sh*q));
   while(sw>w*2&&sh>h*2){const n=mk(Math.ceil(sw/2),Math.ceil(sh/2)),x=ctx(n);x.drawImage(z,sx,sy,sw,sh,0,0,n.width,n.height);z=n;sx=sy=0;sw=n.width;sh=n.height}
@@ -725,10 +727,10 @@ const calc=(c,a,note,mv)=>bgw&&!bgw.dead?bgw.call(c,a,note,mv):core(c,a,note);
 let busy=false,again=false,fast=0,slow;const draw=()=>{if(performance.now()<fast){clearTimeout(slow);slow=setTimeout(draw,200)}if(busy){again=true;return}busy=true;requestAnimationFrame(paint)};
 document.addEventListener('input',e=>{if(e.target.type=='range')fast=performance.now()+180},true); // đang kéo thanh: vẽ bản nhỏ, buông tay mới vẽ bản nét
 const fP=(i,s)=>{const p=FILTERS[i][1];return p&&{...scaleP(p,s),fg:Math.round((p.fg||0)*s),fs:25,fr:50}};
-const cur=()=>tone=='ref'?(S&&R?[P,hold]:[null,0]):[fP(tone,$('rSt').value/100),FILTERS[tone][2]];
+const cur=()=>tone=='ref'?(S&&R?[P,hold]:[null,0]):[tone?{...fP(tone,$('rSt').value/100),fg:+$('rGr').value}:null,FILTERS[tone][2]];
 const blit=(id,im)=>{const c=$(id);if(c.width!=im.width||c.height!=im.height){c.width=im.width;c.height=im.height}ctx(c).putImageData(im,0,0)};
 async function paint(){const c=src,quick=performance.now()<fast;try{if(rd?.t){const on=tone=='ref'&&step>=0&&!!S&&!!R,[p,s]=cur();
-  $('rUpO').textContent=$('rUp').value;$('rHiO').textContent=$('rHi').value;$('rStO').textContent=$('rSt').value+'%';$('upN').hidden=!(rQ.up||rQ.hi);
+  $('rUpO').textContent=$('rUp').value;$('rHiO').textContent=$('rHi').value;$('rStO').textContent=$('rSt').value+'%';$('rGrO').textContent=$('rGr').value;$('upN').hidden=!(rQ.up||rQ.hi);
   const o=await calc('render',{k:quick?'small':'big',q:rQ,p,s,on,step});if(c==src&&rd){blit('after',o.im);if(o.before)blit('before',o.before);else if(rd.wasOn!==on)blit('before',rd.o);rd.wasOn=on;if(!quick){teach();if(tone=='ref'&&S&&R)score()}}}}
   catch(e){console.error(e);if(bgw?.dead&&rd?.t&&c==src)open(c)}busy=false;if(again){again=false;draw()}}
 function score(){const o=mixS(S,regrade(S,P),hold),T=stats(R),a=likePct(stats(rd.S0),T),b=likePct(stats(o,S.w),T),max=likePct(stats(mixS(S,regrade(S,auto),hold),S.w),T);$('lk1').textContent=b+'%';$('lk0').textContent=`giống mẫu, lúc đầu ${a}%`;
@@ -745,8 +747,8 @@ const list=(box,a,n)=>box.replaceChildren(...a.map(x=>{const l=el('li',null,x.k)
 /* ---- filter ---- */
 const fbtn=(id,n,on)=>{const b=el('button');b.id=id;b.append(mk(1,1),el('span',n));b.onclick=on;return b};
 $('fil').append(...FILTERS.map(([n],i)=>fbtn('rf-'+i,i?n:'Gốc',()=>setLook(i))));$('rf-0').after(fbtn('rf-ref','Màu mẫu',()=>setLook('ref')));$('rf-ref').hidden=true;
-function setLook(x){tone=x;for(const b of $('fil').children)b.setAttribute('aria-pressed',b.id=='rf-'+x);$('rStL').hidden=$('rX').hidden=!x||x=='ref';if(x=='ref'&&stale)match(!hist.length);draw()}
-$('rSt').oninput=draw;
+function setLook(x){if(x!=tone&&x&&x!='ref')$('rGr').value=FILTERS[x][1].fg||0;tone=x;for(const b of $('fil').children)b.setAttribute('aria-pressed',b.id=='rf-'+x);$('rStL').hidden=$('rGrL').hidden=$('rX').hidden=!x||x=='ref';if(x=='ref'&&stale)match(!hist.length);draw()}
+$('rSt').oninput=$('rGr').oninput=draw;
 async function thumbs(){thOld=true;if(tab!=1||!rd?.t)return;thOld=false;const c=src,b=[...$('fil').children],l=await calc('lift',{q:rQ});if(c!=src)return;const k=mk(l.width,l.height);ctx(k).putImageData(l,0,0);
   const r=await calc('thumbs',{im:data(shrink(k,190,190)),ps:b.map(x=>x.id=='rf-ref'?(S&&R?[P,hold]:[null,0]):[fP(+x.id.slice(3),1),FILTERS[+x.id.slice(3)][2]])});if(c==src)b.forEach((x,i)=>{const o=x.firstChild;o.width=r[i].width;o.height=r[i].height;ctx(o).putImageData(r[i],0,0)})}
 
@@ -829,8 +831,11 @@ let url,pic;const popup=(t,b)=>{$('dlgT').textContent=t;$('dlgI').hidden=!b;if(b
 // điện thoại: mở bảng chia sẻ để lưu thẳng vào Ảnh; bấm lại một lần vì xuất ảnh lâu thì trình duyệt không cho tự mở
 const phone=!inClaude&&matchMedia('(pointer:coarse)').matches;
 $('dlgS').onclick=async()=>{const f=new File([pic],'anh-da-chinh.jpg',{type:'image/jpeg'});if(phone&&navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')return}link('anh-da-chinh.jpg',pic)};
-async function full(){const c=src,[p,s]=cur(),im=data(c),r=await calc('export',{im,q:rQ,p,s},v=>tell(`Đang xuất ảnh gốc ${Math.round(v*100)}%`,1),[im.data.buffer]),o=mk(r.width,r.height);ctx(o).putImageData(r,0,0);return new Promise((r,j)=>o.toBlob(b=>b?r(b):j(new Error('Máy không đủ bộ nhớ để xuất ảnh này.')),'image/jpeg',.95))}
-$('dl').onclick=async()=>{$('dl').disabled=true;try{const b=await full();if(phone){tell('');popup('Bấm Lưu ảnh, hoặc nhấn giữ vào ảnh rồi chọn lưu.',b);$('dl').disabled=false;return}const m=await save('anh-da-chinh.jpg',b);tell(m||'');if(!m)popup('Nhấn giữ ảnh (hoặc bấm chuột phải) rồi chọn lưu ảnh.',b)}catch(x){tell(x.message)}$('dl').disabled=false};
+let outInfo='';const cut16=c=>{const q=Math.sqrt(16e6/(c.width*c.height));return shrink(c,Math.round(c.width*q),Math.round(c.height*q))};
+async function render1(c){const[p,s]=cur(),im=data(c),r=await calc('export',{im,q:rQ,p,s},v=>tell(`Đang xuất ảnh ${Math.round(v*100)}%`,1),[im.data.buffer]),o=mk(r.width,r.height);ctx(o).putImageData(r,0,0);return new Promise((r,j)=>o.toBlob(b=>b?r(b):j(new Error('bộ nhớ')),'image/jpeg',.97))}
+async function full(){let c=src,b;try{b=await render1(c)}catch(e){console.error(e);if(c.width*c.height<=16.1e6)throw new Error('Máy không đủ bộ nhớ để xuất ảnh này.');tell('Máy hơi yếu, đang xuất bản nhỏ hơn…',1);c=cut16(c);b=await render1(c)}
+  const n=(w,h)=>`${w} × ${h}`,small=src.ow&&src.ow*src.oh>c.width*c.height*1.01||c!=src;outInfo=small?`Ảnh ra ${n(c.width,c.height)}, nhỏ hơn ảnh gốc ${n(src.ow||src.width,src.oh||src.height)} vì máy này không xuất nổi cỡ lớn hơn.`:`Ảnh ra ${n(c.width,c.height)}, đúng cỡ gốc.`;return b}
+$('dl').onclick=async()=>{$('dl').disabled=true;try{const b=await full();if(phone){tell('');popup(outInfo+' Bấm Lưu ảnh, hoặc nhấn giữ vào ảnh rồi chọn lưu.',b);$('dl').disabled=false;return}const m=await save('anh-da-chinh.jpg',b);tell(m?m+' '+outInfo:'');if(!m)popup(outInfo+' Nhấn giữ ảnh (hoặc bấm chuột phải) rồi chọn lưu ảnh.',b)}catch(x){tell(x.message)}$('dl').disabled=false};
 const preset=async(n,t,more)=>{const m=inClaude?await save(n+'.zip',new Blob([zip(n+'.xmp',t)])):await save(n+'.xmp',new Blob([t],{type:'application/octet-stream'}));tell(m?m+more:'Chỗ này không cho tải tệp. Dùng nút Chép thông số nhé.')};
 $('rX').onclick=()=>preset('filter-'+tone,xmp(tidy(cur()[0]),FILTERS[tone][0]),' Preset chỉ có màu filter, chưa có phần cứu sáng.');
 $('dlX').onclick=()=>preset('chep-mau',xmp(P,'Chép màu '+new Date().toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})),inClaude?' Giải nén ra tệp .xmp rồi nhập vào Lightroom ở mục Presets.':'');

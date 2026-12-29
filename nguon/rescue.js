@@ -47,8 +47,8 @@ const mixP=o=>{const p={...zero(),...o};for(const k of["h","s","l"])p[k]=Array.f
 const FILTERS=[['Không',null,1], // [tên, thông số, mức giữ màu da]
   ['Trong trẻo',mixP({exp:.25,con:-10,hi:-30,sh:32,temp:-18,tint:5,sat:-10,vib:22,gh:[210,16],gs:[215,8],l:{1:18,2:14,3:12,5:14}}),.55],
   ['Kem sữa',mixP({exp:.15,con:-32,hi:-15,sh:26,bl:48,temp:18,sat:-28,gh:[45,32],gs:[30,20],l:{1:12,2:10}}),.45],
-  ['Film ấm',mixP({con:24,bl:38,hi:-42,sh:10,temp:22,sat:-12,gs:[185,34],gh:[42,36],h:{3:-45,5:-20},s:{3:-35,5:-25},fg:24}),.45],
-  ['Rêu phim',mixP({con:24,bl:26,hi:-32,sat:-26,temp:-4,tint:-12,gs:[160,42],gh:[52,26],h:{2:25,3:40},s:{0:-15,2:-35,3:-50,5:-40},l:{3:-28},fg:20}),.55],
+  ['Film ấm',mixP({con:24,bl:38,hi:-42,sh:10,temp:22,sat:-12,gs:[185,34],gh:[42,36],h:{3:-45,5:-20},s:{3:-35,5:-25},fg:9}),.45],
+  ['Rêu phim',mixP({con:24,bl:26,hi:-32,sat:-26,temp:-4,tint:-12,gs:[160,42],gh:[52,26],h:{2:25,3:40},s:{0:-15,2:-35,3:-50,5:-40},l:{3:-28},fg:8}),.55],
   ['Hồng đào',mixP({exp:.18,con:-18,sh:14,bl:28,tint:22,temp:6,sat:-10,gh:[345,34],gs:[315,20],s:{3:-35},l:{0:12,1:12}}),.45],
   ['Đêm phố',mixP({con:38,hi:-45,sh:12,temp:-14,vib:26,gs:[222,48],gh:[32,42],s:{3:-35},h:{5:-18}}),.6],
-  ['Đen trắng',mixP({sat:-100,con:32,bl:8,hi:-14,fg:26}),0]];
+  ['Đen trắng',mixP({sat:-100,con:32,bl:8,hi:-14,fg:13}),0]];
